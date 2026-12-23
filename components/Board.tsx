@@ -10,7 +10,7 @@ type BoardProps = {
   rounds: Round[];
   onOpen: (id: string) => void;
   onMove: (id: string, stage: Stage) => void;
-  onAdd: () => void;
+  onAdd: (stage: Stage) => void;
 };
 
 export default function Board({ applications, rounds, onOpen, onMove, onAdd }: BoardProps) {
@@ -49,17 +49,16 @@ export default function Board({ applications, rounds, onOpen, onMove, onAdd }: B
               />
               <span className="column__name">{stage.label}</span>
               <span className="column__count">{items.length}</span>
-              {stage.id === "applied" ? (
-                <button
-                  type="button"
-                  className="icon-btn column__add"
-                  onClick={onAdd}
-                  aria-label="Add application"
-                  style={{ width: 22, height: 22 }}
-                >
-                  <IconPlus size={12} />
-                </button>
-              ) : null}
+              <button
+                type="button"
+                className="icon-btn column__add"
+                onClick={() => onAdd(stage.id)}
+                aria-label={`Add application to ${stage.label}`}
+                title={`Add application to ${stage.label}`}
+                style={{ width: 22, height: 22 }}
+              >
+                <IconPlus size={12} />
+              </button>
             </header>
 
             <div className="column__body">

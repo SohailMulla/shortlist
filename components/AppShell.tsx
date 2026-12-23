@@ -37,7 +37,7 @@ export default function AppShell({
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [sort, setSort] = useState("deadline");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<Stage | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -63,7 +63,7 @@ export default function AppShell({
       }
       if (event.key.toLowerCase() === "n" && !typing) {
         event.preventDefault();
-        setCreating(true);
+        setCreating("applied");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -323,7 +323,7 @@ export default function AppShell({
             />
             <kbd>/</kbd>
           </div>
-          <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
+          <button type="button" className="btn btn--primary" onClick={() => setCreating("applied")}>
             <IconPlus size={13} /> <span className="new-label">New application</span>
           </button>
         </header>
@@ -383,7 +383,7 @@ export default function AppShell({
                     Add the company and role. Shortlist tracks the stage, the next step and the date it
                     is due, so nothing slips while the season runs.
                   </p>
-                  <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
+                  <button type="button" className="btn btn--primary" onClick={() => setCreating("applied")}>
                     <IconPlus size={13} /> New application
                   </button>
                 </div>
@@ -393,7 +393,7 @@ export default function AppShell({
                   rounds={rounds}
                   onOpen={setSelectedId}
                   onMove={moveApplication}
-                  onAdd={() => setCreating(true)}
+                  onAdd={(stage) => setCreating(stage)}
                 />
               )}
             </>
@@ -433,7 +433,11 @@ export default function AppShell({
       ) : null}
 
       {creating ? (
-        <NewApplication onClose={() => setCreating(false)} onSubmit={addApplication} />
+        <NewApplication
+          initialStage={creating}
+          onClose={() => setCreating(null)}
+          onSubmit={addApplication}
+        />
       ) : null}
 
       {toast ? <div className="toast">{toast}</div> : null}

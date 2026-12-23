@@ -8,9 +8,10 @@ import { IconX } from "./icons";
 type NewApplicationProps = {
   onClose: () => void;
   onSubmit: (input: ApplicationInput) => Promise<{ ok: boolean; error?: string }>;
+  initialStage?: Stage;
 };
 
-export default function NewApplication({ onClose, onSubmit }: NewApplicationProps) {
+export default function NewApplication({ onClose, onSubmit, initialStage = "applied" }: NewApplicationProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -19,7 +20,7 @@ export default function NewApplication({ onClose, onSubmit }: NewApplicationProp
     location: "",
     work_mode: "",
     employment_type: "Internship",
-    stage: "applied" as Stage,
+    stage: initialStage,
     source: "",
     applied_on: todayISO(),
     next_action: "",
