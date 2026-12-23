@@ -295,7 +295,10 @@ export async function seedWorkspace(store: Store, sessionId: string): Promise<Wo
   }
 
   await store.seed(sessionId, applications, rounds);
-  return store.listWorkspace(sessionId);
+  // Return the rows we just wrote rather than re-reading them: a brand new
+  // Supabase project can serve a slightly stale read immediately after an
+  // insert, which would render an empty board on a visitor's first request.
+  return { applications, rounds };
 }
 
 export async function ensureSeeded(store: Store, sessionId: string): Promise<Workspace> {

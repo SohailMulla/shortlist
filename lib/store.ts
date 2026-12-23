@@ -82,7 +82,8 @@ function normalizeRound(row: Row): Round {
 /* Supabase (production path)                                          */
 /* ------------------------------------------------------------------ */
 
-let cachedClient: SupabaseClient | null = null;
+// The schema is chosen at runtime, so the client type stays schema-agnostic.
+let cachedClient: SupabaseClient<any, any, any, any, any> | null = null;
 
 function supabase(): SupabaseClient {
   if (cachedClient) return cachedClient;
@@ -91,6 +92,9 @@ function supabase(): SupabaseClient {
   if (!url || !key) throw new Error("Supabase environment variables are missing");
   cachedClient = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    // A dedicated schema keeps this app's tables away from anything else in the
+    // same Supabase project. Defaults to the public schema.
+    db: { schema: process.env.SUPABASE_SCHEMA || "public" },
   });
   return cachedClient;
 }

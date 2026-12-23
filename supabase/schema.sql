@@ -1,9 +1,17 @@
 -- Shortlist — database schema
--- Run this once in the Supabase SQL editor (or `supabase db push`).
+-- Run this once in the Supabase SQL editor.
+--
+-- The app keeps its tables in their own `shortlist` schema so they never collide
+-- with anything else in the same Supabase project. If you prefer the default
+-- schema, drop the two `create schema` / `set search_path` lines, move the tables
+-- to public, and leave SUPABASE_SCHEMA unset.
+
+create schema if not exists shortlist;
+set search_path = shortlist, public;
 
 create extension if not exists "pgcrypto";
 
-create table if not exists public.applications (
+create table if not exists shortlist.applications (
   id uuid primary key default gen_random_uuid(),
   session_id text not null,
   company text not null,
@@ -24,10 +32,10 @@ create table if not exists public.applications (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.interview_rounds (
+create table if not exists shortlist.interview_rounds (
   id uuid primary key default gen_random_uuid(),
   session_id text not null,
-  application_id uuid not null references public.applications (id) on delete cascade,
+  application_id uuid not null references shortlist.applications (id) on delete cascade,
   name text not null,
   scheduled_at timestamptz,
   mode text,
@@ -38,17 +46,27 @@ create table if not exists public.interview_rounds (
 );
 
 create index if not exists applications_session_idx
-  on public.applications (session_id);
+  on shortlist.applications (session_id);
 create index if not exists applications_session_stage_idx
-  on public.applications (session_id, stage);
+  on shortlist.applications (session_id, stage);
 create index if not exists rounds_session_idx
-  on public.interview_rounds (session_id);
+  on shortlist.interview_rounds (session_id);
 create index if not exists rounds_application_idx
-  on public.interview_rounds (application_id);
+  on shortlist.interview_rounds (application_id);
 
 -- Row level security is on and there are deliberately no policies:
 -- the anon key cannot read or write anything. The app talks to the database
 -- from server actions with the service role key, and every row carries the
 -- session id of the browser that created it.
-alter table public.applications enable row level security;
-alter table public.interview_rounds enable row level security;
+alter table shortlist.applications enable row level security;
+alter table shortlist.interview_rounds enable row level security;
+
+-- The app talks to Postgres as the service role, from server actions only.
+grant usage on schema shortlist to service_role;
+grant all privileges on all tables in schema shortlist to service_role;
+grant all privileges on all sequences in schema shortlist to service_role;
+alter default privileges in schema shortlist grant all on tables to service_role;
+
+-- Expose the schema to the REST API so supabase-js can reach it.
+alter role authenticator set pgrst.db_schemas = 'public, shortlist';
+notify pgrst, 'reload config';
