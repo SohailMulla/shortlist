@@ -108,7 +108,10 @@ cp .env.example .env.local
 # fill in SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
 ```
 
-Then run `supabase/schema.sql` in the Supabase SQL editor.
+Then run `supabase/schema.sql` in the Supabase SQL editor. The script creates a
+dedicated `shortlist` schema so the tables never collide with anything else in the
+same project; set `SUPABASE_SCHEMA=shortlist` to match. Leave it unset if you move
+the tables to `public` instead.
 
 ## Design notes
 
